@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Бекзат & Айдай — Тойго чакыруу</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Great+Vibes&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --gold: #c59b4b;
+      --gold-light: #e7cf9b;
+      --gold-dark: #9c752b;
+      --cream: #fdfbf7;
+      --envelope-bg: #f6efe2;
+      --envelope-flap: #ede2ce;
+      --text-dark: #3b3228;
+      --text-muted: #6e6152;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at top, #fffdf9 0%, #efe6d5 100%);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      color: var(--text-dark);
+      overflow-x: hidden;
+      padding: 20px;
+    }
+
+    /* Музыка баскычы */
+    .music-btn {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1.5px solid var(--gold);
+      color: var(--gold-dark);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(156, 117, 43, 0.18);
+      font-size: 18px;
+      transition: transform 0.25s ease;
+    }
+
+    .music-btn.visible {
+      display: flex;
+    }
+
+    .music-btn:hover {
+      transform: scale(1.08);
+    }
+
+    /* Конверт сахнасы */
+    .envelope-stage {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .envelope-stage.hidden {
+      opacity: 0;
+      transform: scale(0.92);
+      pointer-events: none;
+      position: absolute;
+    }
+
+    .envelope {
+      position: relative;
+      width: 100%;
+      max-width: 380px;
+      height: 250px;
+      background: var(--envelope-bg);
+      border-radius: 12px;
+      box-shadow: 0 22px 45px rgba(74, 57, 32, 0.18), inset 0 0 0 1.5px rgba(197, 155, 75, 0.45);
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .envelope:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 28px 55px rgba(74, 57, 32, 0.24), inset 0 0 0 1.5px rgba(197, 155, 75, 0.7);
+    }
+
+    /* Конверттин үстүнкү капкагы */
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 145px;
+      background: linear-gradient(180deg, #e7d9bf 0%, #f3ead8 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top center;
+      transition: transform 0.85s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 4;
+      border-bottom: 1px solid rgba(197, 155, 75, 0.4);
+    }
+
+    .envelope.open .envelope-flap {
+      transform: rotateX(180deg);
+    }
+
+    /* Конверттин каптал жана ылдыйкы бүктөмдөрү */
+    .envelope-pocket {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.4) 0%, rgba(226, 211, 184, 0.55) 100%);
+      clip-path: polygon(0 100%, 50% 46%, 100% 100%);
+      z-index: 3;
+      border-top: 1px solid rgba(197, 155, 75, 0.35);
+    }
+
+    .envelope-sides {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(232, 219, 194, 0.7) 0%, transparent 35%, transparent 65%, rgba(232, 219, 194, 0.7) 100%);
+      z-index: 2;
+    }
+
+    /* Алтын мөөр (Печать) */
+    .wax-seal {
+      position: absolute;
+      top: 112px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #f0d799, #b88935 75%, #8c631d 100%);
+      box-shadow: 0 8px 20px rgba(92, 66, 20, 0.35), inset 0 0 0 3px rgba(255, 248, 230, 0.45);
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fffdf7;
+      font-family: 'Great Vibes', cursive;
+      font-size: 24px;
+      letter-spacing: 1px;
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    .envelope.open .wax-seal {
+      opacity: 0;
+      transform: translateX(-50%) scale(0.7);
+    }
+
+    .open-hint {
+      margin-top: 18px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 13px;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      color: var(--gold-dark);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.65; }
+      50% { opacity: 1; }
+    }
+
+    /* Ачылган чакыруу баракчасы */
+    .invitation-card {
+      display: none;
+      width: 100%;
+      max-width: 480px;
+      background: var(--cream);
+      border-radius: 20px;
+      padding: 36px 26px 40px;
+      text-align: center;
+      position: relative;
+      box-shadow: 0 24px 60px rgba(74, 57, 32, 0.16), inset 0 0 0 1.5px rgba(197, 155, 75, 0.45);
+      overflow: hidden;
+      animation: cardReveal 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .invitation-card.active {
+      display: block;
+    }
+
+    @keyframes cardReveal {
+      from {
+        opacity: 0;
+        transform: translateY(28px) scale(0.96);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Ички алтын рамка */
+    .card-border {
+      position: absolute;
+      inset: 12px;
+      border: 1px solid rgba(197, 155, 75, 0.4);
+      border-radius: 14px;
+      pointer-events: none;
+    }
+
+    /* Жогорку гүл/жалбырак кооздуктары */
+    .floral-top {
+      font-size: 22px;
+      color: var(--gold);
+      letter-spacing: 8px;
+      margin-bottom: 10px;
+    }
+
+    /* Түгөйлөрдүн тегерек сүрөтү */
+    .photo-frame {
+      width: 215px;
+      height: 215px;
+      margin: 0 auto 20px;
+      border-radius: 50%;
+      padding: 6px;
+      background: linear-gradient(135deg, var(--gold-light), var(--gold), var(--gold-dark));
+      box-shadow: 0 12px 30px rgba(156, 117, 43, 0.22);
+      position: relative;
+    }
+
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      border-radius: 50%;
+      border: 3px solid #fff;
+      display: block;
+    }
+
+    /* Алтын оймо бөлгүч */
+    .gold-divider {
+      width: 180px;
+      height: 2px;
+      margin: 14px auto;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+
+    .subtitle {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 2.6px;
+      text-transform: uppercase;
+      color: var(--gold-dark);
+      margin-bottom: 6px;
+    }
+
+    .couple-names {
+      font-family: 'Great Vibes', cursive;
+      font-size: 46px;
+      font-weight: 400;
+      color: var(--gold-dark);
+      line-height: 1.15;
+      margin: 4px 0 8px;
+    }
+
+    .greeting-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text-dark);
+      margin-top: 14px;
+      margin-bottom: 10px;
+    }
+
+    .greeting-text {
+      font-size: 18px;
+      line-height: 1.6;
+      color: var(--text-muted);
+      padding: 0 8px;
+      margin-bottom: 22px;
+    }
+
+    .greeting-text strong {
+      color: var(--text-dark);
+      font-weight: 700;
+    }
+
+    /* Дата жана дарек блогу */
+    .details-box {
+      background: rgba(246, 239, 226, 0.65);
+      border: 1px solid rgba(197, 155, 75, 0.35);
+      border-radius: 14px;
+      padding: 18px 16px;
+      margin: 18px 0 22px;
+    }
+
+    .event-date {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--gold-dark);
+      letter-spacing: 0.5px;
+    }
+
+    .event-time {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-dark);
+      margin-top: 4px;
+      margin-bottom: 12px;
+    }
+
+    .event-venue {
+      font-size: 19px;
+      font-weight: 600;
+      color: var(--text-dark);
+      line-height: 1.4;
+    }
+
+    .rings-icon {
+      font-size: 24px;
+      margin: 10px 0 6px;
+      color: var(--gold);
+    }
+
+    .hosts {
+      font-size: 18px;
+      font-style: italic;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    .hosts strong {
+      font-style: normal;
+      color: var(--text-dark);
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Музыканы өчүрүп/күйгүзүү баскычы -->
+  <button class="music-btn" id="musicToggle" title="Музыканы күйгүзүү/өчүрүү">🔊</button>
+
+  <!-- 1-кадам: Жабык конверт -->
+  <div class="envelope-stage" id="envelopeStage">
+    <div class="envelope" id="envelope" onclick="openInvitation()">
+      <div class="envelope-flap"></div>
+      <div class="envelope-sides"></div>
+      <div class="envelope-pocket"></div>
+      <div class="wax-seal">Б &amp; А</div>
+    </div>
+    <p class="open-hint">Конвертти басып ачыңыз</p>
+  </div>
+
+  <!-- 2-кадам: Ачылган чакыруу баракчасы -->
+  <main class="invitation-card" id="invitationCard">
+    <div class="card-border"></div>
+
+    <div class="floral-top">❦ ✦ ❦</div>
+
+    <!-- Түгөйлөрдүн сүрөтү (өзүңүздүн сүрөт файлыңыздын атын коюңуз) -->
+    <div class="photo-frame">
+      <img src="couple.jpg" alt="Бекзат & Айдай">
+    </div>
+
+    <div class="subtitle">Үйлөнүү үлпөт тойго чакыруу</div>
+    <h1 class="couple-names">Бекзат &amp; Айдай</h1>
+
+    <div class="gold-divider"></div>
+
+    <h2 class="greeting-title">Урматтуу коноктор!</h2>
+    <p class="greeting-text">
+      Сиздерди уулубуз <strong>Бекзат</strong> менен келинибиз <strong>Айдайдын</strong>
+      ак нике, үйлөнүү үлпөт тоюна арналган салтанаттуу кечебиздин кадырлуу коногу
+      болуп кетүүгө чын жүрөктөн чакырабыз!
+    </p>
+
+    <div class="details-box">
+      <div class="event-date">31-декабрь</div>
+      <div class="event-time">Саат 15:00</div>
+      <div class="gold-divider" style="width: 110px; margin: 10px auto;"></div>
+      <div class="event-venue">
+        Аманбаев айылы<br>
+        «Жети казына» тойканасы
+      </div>
+    </div>
+
+    <div class="rings-icon">💍</div>
+    <p class="hosts">
+      Сиздерди терең урматтоо менен той ээлери:<br>
+      <strong>Курманбек &amp; Насип</strong>
+    </p>
+  </main>
+
+  <script>
+    // Жумшак романтикалык пианино/арфа обону (Web Audio API)
+    let audioCtx = null;
+    let isPlaying = false;
+    let melodyTimer = null;
+
+    // Жылуу, салтанаттуу аккорддук ноталар (C major / F major / G major романтикалык обону)
+    const notes = [
+      261.63, 329.63, 392.00, 523.25, 493.88, 392.00, 329.63, 392.00,
+      293.66, 349.23, 440.00, 523.25, 493.88, 440.00, 349.23, 293.66,
+      261.63, 329.63, 392.00, 493.88, 523.25, 587.33, 523.25, 392.00
+    ];
+    let step = 0;
+
+    function playSoftNote(freq) {
+      if (!audioCtx || !isPlaying) return;
+      const now = audioCtx.currentTime;
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.07, now + 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.4);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start(now);
+      osc.stop(now + 1.45);
+    }
+
+    function startMusic() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      isPlaying = true;
+      document.getElementById('musicToggle').textContent = '🔊';
+
+      if (!melodyTimer) {
+        playSoftNote(notes[step % notes.length]);
+        step++;
+        melodyTimer = setInterval(() => {
+          if (isPlaying) {
+            playSoftNote(notes[step % notes.length]);
+            step++;
+          }
+        }, 650);
+      }
+    }
+
+    function stopMusic() {
+      isPlaying = false;
+      document.getElementById('musicToggle').textContent = '🔇';
+    }
+
+    document.getElementById('musicToggle').addEventListener('click', () => {
+      if (isPlaying) {
+        stopMusic();
+      } else {
+        startMusic();
+      }
+    });
+
+    function openInvitation() {
+      const envelope = document.getElementById('envelope');
+      const stage = document.getElementById('envelopeStage');
+      const card = document.getElementById('invitationCard');
+      const musicBtn = document.getElementById('musicToggle');
+
+      envelope.classList.add('open');
+      startMusic();
+
+      setTimeout(() => {
+        stage.classList.add('hidden');
+        card.classList.add('active');
+        musicBtn.classList.add('visible');
+      }, 750);
+    }
+  </script>
+</body>
+</html>
